@@ -1,0 +1,112 @@
+﻿@model IEnumerable<_24dh112727_MyStrore.Models.User>
+
+@{
+    ViewBag.Title = "Quản lý tài khoản";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .user-container {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+        .user-container:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+    .table thead {
+        background: linear-gradient(90deg, #007bff, #0d6efd);
+        color: #fff;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.08);
+    }
+
+    .page-header {
+        border-bottom: 3px solid #0d6efd;
+        padding-bottom: 10px;
+        margin-bottom: 25px;
+    }
+
+    .btn-custom {
+        border-radius: 8px;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+
+        .btn-custom:hover {
+            transform: scale(1.05);
+        }
+
+    .badge-role {
+        font-size: 0.9rem;
+        padding: 6px 10px;
+        border-radius: 8px;
+    }
+
+    .badge-admin {
+        background: linear-gradient(90deg, #dc3545, #b02a37);
+        color: #fff;
+    }
+
+    .badge-user {
+        background: linear-gradient(90deg, #198754, #0f5132);
+        color: #fff;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h2 class="text-primary fw-bold">
+            <i class="bi bi-person-badge"></i> Quản lý tài khoản
+        </h2>
+        @Html.ActionLink("➕ Thêm tài khoản mới", "Create", null, new { @class = "btn btn-primary btn-lg text-white btn-custom shadow-sm" })
+    </div>
+
+    <div class="user-container">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle text-center">
+                <thead>
+                    <tr>
+                        <th>Tên đăng nhập</th>
+                        <th>Mật khẩu</th>
+                        <th>Vai trò</th>
+                        <th style="width:180px;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-primary">@item.Username</td>
+                            <td><span class="text-muted">••••••••</span></td>
+                            <td>
+                                @if (item.UserRole == "Admin")
+                                {
+                                    <span class="badge badge-role badge-admin">Quản trị viên</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-role badge-user">Người dùng</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    @Html.ActionLink("✏️", "Edit", new { id = item.Username }, new { @class = "btn btn-warning btn-sm text-white btn-custom" })
+                                    @Html.ActionLink("👁️", "Details", new { id = item.Username }, new { @class = "btn btn-info btn-sm text-white btn-custom" })
+                                    @Html.ActionLink("🗑️", "Delete", new { id = item.Username }, new { @class = "btn btn-danger btn-sm btn-custom", onclick = "return confirm('Bạn có chắc muốn xóa tài khoản này không?');" })
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
