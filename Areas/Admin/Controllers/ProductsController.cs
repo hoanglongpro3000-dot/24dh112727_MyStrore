@@ -1,12 +1,13 @@
-﻿using System;
+﻿using _24dh112727_MyStrore.Models;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.Entity.Validation;
 using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
-using _24dh112727_MyStrore.Models;
 
 namespace _24dh112727_MyStrore.Areas.Admin.Controllers
 {
@@ -50,15 +51,56 @@ namespace _24dh112727_MyStrore.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create([Bind(Include = "ProductID,CategoryID,ProductName,ProductDecription,ProductPrice,ProductImage")] Product product)
         {
-            if (ModelState.IsValid)
+            // Chuẩn hóa đầu vào (tránh null/space)
+            product.ProductName = product.ProductName?.Trim();
+            product.ProductDecription = product.ProductDecription?.Trim();
+            product.ProductImage = string.IsNullOrWhiteSpace(product.ProductImage)
+                                        ? "/Content/imgs/no-image.png"  // ✅ ảnh mặc định nếu cột không cho NULL
+                                        : product.ProductImage.Trim();
+
+            // Kiểm tra danh mục tồn tại
+            if (!db.Category.Any(c => c.CategoryID == product.CategoryID))
+                ModelState.AddModelError("CategoryID", "Vui lòng chọn danh mục hợp lệ.");
+
+            // Ràng buộc cơ bản (tùy schema DB, điều chỉnh thêm nếu cần)
+            if (string.IsNullOrWhiteSpace(product.ProductName))
+                ModelState.AddModelError("ProductName", "Tên sản phẩm là bắt buộc.");
+
+            if (product.ProductPrice <= 0)
+                ModelState.AddModelError("ProductPrice", "Giá phải lớn hơn 0.");
+
+            if (!ModelState.IsValid)
             {
-                db.Product.Add(product);
+                ViewBag.CategoryID = new SelectList(db.Category, "CategoryID", "CategoryName", product.CategoryID);
+                return View(product);
+            }
+
+            try
+            {
+                db.Product.Add(product);              // hoặc db.Set<Product>().Add(product)
                 db.SaveChanges();
                 return RedirectToAction("Index");
             }
-
-            ViewBag.CategoryID = new SelectList(db.Category, "CategoryID", "CategoryName", product.CategoryID);
-            return View(product);
+            catch (DbEntityValidationException ex)
+            {
+                // Hiển thị lỗi cột nào sai đúng theo EF
+                foreach (var eve in ex.EntityValidationErrors)
+                {
+                    foreach (var ve in eve.ValidationErrors)
+                    {
+                        ModelState.AddModelError(ve.PropertyName, ve.ErrorMessage);
+                        System.Diagnostics.Debug.WriteLine($"EF Validate: {ve.PropertyName} - {ve.ErrorMessage}");
+                    }
+                }
+                ViewBag.CategoryID = new SelectList(db.Category, "CategoryID", "CategoryName", product.CategoryID);
+                return View(product);
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                ViewBag.CategoryID = new SelectList(db.Category, "CategoryID", "CategoryName", product.CategoryID);
+                return View(product);
+            }
         }
 
         // GET: Admin/Products/Edit/5

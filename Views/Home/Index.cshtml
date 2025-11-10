@@ -1,18 +1,96 @@
-﻿
+﻿@model IEnumerable<_24dh112727_MyStrore.Models.Product>
+
 @{
-    Layout = null;
+    ViewBag.Title = "Trang chủ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<!DOCTYPE html>
 
-<html>
-<head>
-    <meta name="viewport" content="width=device-width" />
-    <title>Index</title>
-</head>
-<body>
-    <div> 
-        Trang Home Của Admin
+
+<!-- Products -->
+<section class="products-section">
+    <h2>Sản phẩm nổi bật</h2>
+
+    @functions{
+        // Map CategoryID trong DB sang slug giao diện để filter
+        string CatSlug(int categoryId)
+        {
+            switch (categoryId)
+            {
+                case 1: return "phone";
+                case 2: return "laptop";
+                case 3: return "accessory";
+                default: return "all";
+            }
+        }
+        string CatLabel(int categoryId)
+        {
+            switch (categoryId)
+            {
+                case 1: return "Điện thoại";
+                case 2: return "Laptop";
+                case 3: return "Phụ kiện";
+                default: return "Khác";
+            }
+        }
+    }
+
+    <div class="products-grid">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var p in Model)
+            {
+                var cat = CatSlug(p.CategoryID);
+                var catLabel = CatLabel(p.CategoryID);
+                var img = string.IsNullOrWhiteSpace(p.ProductImage)
+                            ? Url.Content("~/Content/imgs/no-image.png")
+                            : Url.Content(p.ProductImage);
+                var priceDisplay = p.ProductPrice.ToString("N0") + "₫";
+                var priceForJs = (long)p.ProductPrice;
+
+                <div class="product-card" data-category="@cat">
+                    <div class="product-tag @cat">@catLabel</div>
+
+                    <!-- ✅ Click ảnh -> sang chi tiết -->
+                    <a href="@Url.Action("Details", "Product", new { id = p.ProductID, area = "" })">
+                        <img src="@img" alt="@p.ProductName" />
+                    </a>
+
+                    <!-- ✅ Click tên -> sang chi tiết -->
+                    <h3>
+                        <a href="@Url.Action("Details", "Product", new { id = p.ProductID, area = "" })">
+                            @p.ProductName
+                        </a>
+                    </h3>
+
+                    <p class="product-spec">
+                        @((p.ProductDecription ?? "").Length > 60
+                        ? p.ProductDecription.Substring(0, 60) + "..."
+                        : p.ProductDecription)
+                    </p>
+
+                    <p class="product-price">@priceDisplay</p>
+
+                    <div class="btn-row" style="display:flex; gap:5px;">
+                        <!-- ✅ Nút xem chi tiết -->
+                        <a class="btn btn-outline-primary"
+                           href="@Url.Action("Details", "Product", new { id = p.ProductID, area = "" })">
+                            Xem chi tiết
+                        </a>
+
+                        <!-- ✅ Nút thêm vào giỏ -->
+                        <button class="add-to-cart-btn" onclick="addToCart('@p.ProductName', @priceForJs)">
+                            <i class="fas fa-cart-plus"></i> Thêm vào giỏ
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">Chưa có sản phẩm. Hãy thêm sản phẩm trong Admin.</div>
+        }
     </div>
-</body>
-</html>
+
+</section>
+

@@ -1,0 +1,50 @@
+﻿
+
+<header class="shopee-header">
+    <!-- Thanh trên cùng -->
+    <div class="top-bar">
+        <div class="left-links">
+            <a href="#">Kênh người bán</a>
+            <span>|</span>
+            <a href="#">Trở thành Người bán Shopee</a>
+            <span>|</span>
+            <a href="#">Tải ứng dụng</a>
+            <span>|</span>
+            <a href="#">Kết nối</a>
+        </div>
+
+        <div class="right-links">
+            <a href="#">🔔 Thông báo</a>
+            <a href="#">❓ Trợ giúp</a>
+            <a href="/ktra wb sửa thêm dưới đít/Login/login.html"><i class="fas fa-user"></i>User</a>
+        </div>
+    </div>
+
+    <!-- Thanh chính -->
+    <div class="main-header">
+        <div class="logo">
+            <a href="@Url.Action("Index", "Home")"><img src="https://freelogopng.com/images/all_img/1656181621shopee-logo-white.png"></a>
+        </div>
+
+        <div class="search-bar">
+            <input class="search-input" type="text" placeholder="Tìm kiếm sản phẩm">
+            <button><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+
+        <div class="cart">
+            <a href="@Url.Action("ShoppingCart", "Home")">
+                🛒 <span class="cart-count" id="cartCount">0</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Thanh điều hướng -->
+    <nav class="nav-links">
+        <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+        <a href="@Url.Action("Login", "Home")">Tài khoản</a>
+        <a href="@Url.Action("ShoppingCart", "Home")">Giỏ hàng</a>
+        <a href="@Url.Action("categories", "Home")">Sản phẩm</a>
+        <a href="@Url.Action("OrderHistory", "Home")">Lịch sử đơn hàng</a>
+    </nav>
+</header>
+

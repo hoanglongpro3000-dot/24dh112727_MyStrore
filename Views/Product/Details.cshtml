@@ -1,0 +1,99 @@
+﻿@model _24dh112727_MyStrore.Models.Product
+@{
+    ViewBag.Title = Model.ProductName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var img = string.IsNullOrWhiteSpace(Model.ProductImage)
+                ? Url.Content("~/Content/imgs/no-image.png")
+                : Url.Content(Model.ProductImage);
+    var priceForJs = (long)Model.ProductPrice;
+}
+
+<div class="product-detail container">
+    <div class="row">
+        <div class="col-md-5">
+            <img class="img-responsive" src="@img" alt="@Model.ProductName" />
+            @* (tuỳ chọn) thumbnail khác nếu có *@
+        </div>
+
+        <div class="col-md-7">
+            <h1 class="h3">@Model.ProductName</h1>
+
+            <div class="rating">
+                <span class="text-warning">★★★★★</span>
+                <span class="text-muted">(đánh giá mẫu)</span>
+            </div>
+
+            <div class="price-block">
+                <div class="price h3">@Model.ProductPrice.ToString("N0") ₫</div>
+                @* <div class="old-price text-muted"><s>...</s></div> *@
+            </div>
+
+            <div class="meta">
+                <p><strong>Danh mục:</strong> @(Model.Category != null ? Model.Category.CategoryName : "Khác")</p>
+            </div>
+
+
+            <div class="buy-actions">
+                <label>Số lượng</label>
+                <input id="pd-qty" type="number" value="1" min="1" class="form-control" style="max-width:120px;display:inline-block" />
+                <button class="btn btn-primary" onclick="addToCart('@Model.ProductName', @priceForJs)">
+                    <i class="fas fa-cart-plus"></i> Thêm vào giỏ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+        <div class="col-md-12">
+            <h3>Mô tả sản phẩm</h3>
+            <div class="well">
+                @Html.Raw(HttpUtility.HtmlEncode(Model.ProductDecription)?.Replace("\n", "<br/>"))
+            </div>
+        </div>
+    </div>
+
+    @if (ViewBag.Related != null)
+    {
+        var related = (IEnumerable<_24dh112727_MyStrore.Models.Product>)ViewBag.Related;
+        if (related.Any())
+        {
+            <hr />
+            <h3>Sản phẩm liên quan</h3>
+            <div class="row">
+                @foreach (var p in related)
+                {
+                    var rimg = string.IsNullOrWhiteSpace(p.ProductImage)
+                                  ? Url.Content("~/Content/imgs/no-image.png")
+                                  : Url.Content(p.ProductImage);
+                    <div class="col-sm-6 col-md-3">
+                        <div class="thumbnail">
+                            <a href="@Url.Action("Details","Products", new { id = p.ProductID, area = "" })">
+                                <img src="@rimg" alt="@p.ProductName" class="img-responsive" />
+                            </a>
+                            <div class="caption">
+                                <h4 class="truncate">
+                                    <a href="@Url.Action("Details","Products", new { id = p.ProductID, area = "" })">@p.ProductName</a>
+                                </h4>
+                                <p><strong>@p.ProductPrice.ToString("N0") ₫</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@section scripts{
+    <script>
+    // fallback addToCart nếu site bạn chưa có hàm
+    window.addToCart = window.addToCart || function(name, price){
+        const qty = parseInt(document.getElementById('pd-qty')?.value || '1', 10) || 1;
+        const el = document.getElementById('cartCount');
+        if (el) el.textContent = (parseInt(el.textContent||'0',10)||0) + qty;
+        alert('Đã thêm ' + qty + ' x ' + name + ' vào giỏ!');
+    };
+    </script>
+}

@@ -1,39 +1,37 @@
 ﻿<!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewBag.Title - My ASP.NET Application</title>
-    @Styles.Render("~/Content/css")
+    <link href="~/Content/styles.css" rel="stylesheet" />
+    @Styles.Render("~/Content/css")             <!-- Bootstrap + Site.css -->
+    <!-- Font Awesome CDN (nếu bạn không bundle) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+          integrity="sha512-dym/Y5q..."
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    @RenderSection("styles", required: false)   <!-- Cho phép mỗi trang thêm CSS riêng -->
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
-        <div class="container">
-            @Html.ActionLink("Application name", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Home", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("About", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Contact", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-    <div class="container body-content">
+
+    <!-- Header dùng chung -->
+    @Html.Partial("_Header")  <!-- Views/Shared/_Header.cshtml -->
+    <!-- Nội dung trang -->
+    <main class="container body-content">
         @RenderBody()
-        <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>
-        </footer>
-    </div>
+    </main>
+
+    <!-- Footer dùng chung -->
+    @Html.Partial("_Footer")  <!-- Views/Shared/_Footer.cshtml -->
 
     @Scripts.Render("~/bundles/jquery")
     @Scripts.Render("~/bundles/bootstrap")
-    @RenderSection("scripts", required: false)
+
+    <!-- Script tổng (nếu có) -->
+    @Scripts.Render("~/bundles/app")     <!-- ví dụ: bundle cho ~/Scripts/script.js -->
+    @RenderSection("scripts", required: false)  <!-- Cho phép thêm JS riêng theo trang -->
 </body>
 </html>
